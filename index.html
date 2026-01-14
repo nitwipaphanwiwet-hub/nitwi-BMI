@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuromi BMI Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Mitr', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .kuromi-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 4px solid #7c3aed; /* Deep Purple */
+            box-shadow: 10px 10px 0px #ed64a6; /* Pink Shadow */
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .kuromi-header {
+            background: #2e1065; /* Dark Purple like Kuromi's hat */
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .kuromi-skull {
+            width: 40px;
+            height: 40px;
+            background: #ec4899; /* Pink skull icon */
+            border-radius: 50%;
+            display: inline-block;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .input-group input {
+            transition: all 0.3s ease;
+            border: 2px solid #ddd;
+        }
+
+        .input-group input:focus {
+            border-color: #7c3aed;
+            outline: none;
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.2);
+        }
+
+        .btn-calculate {
+            background: #7c3aed;
+            color: white;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn-calculate:hover {
+            background: #6d28d9;
+            transform: scale(1.02);
+        }
+
+        .result-box {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .kuromi-decor {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="kuromi-card">
+        <!-- Header Section -->
+        <div class="kuromi-header">
+            <div class="flex justify-center mb-2">
+                <!-- SVG Kuromi Style Icon -->
+                <svg width="80" height="80" viewBox="0 0 200 200">
+                    <circle cx="100" cy="110" r="70" fill="white" /> <!-- Head -->
+                    <!-- Ears/Hat -->
+                    <path d="M40 80 Q10 20 70 60" fill="#2e1065" /> 
+                    <path d="M160 80 Q190 20 130 60" fill="#2e1065" />
+                    <path d="M40 80 L160 80 L100 40 Z" fill="#2e1065" />
+                    <!-- Pink Skull -->
+                    <circle cx="100" cy="65" r="12" fill="#ec4899" />
+                    <!-- Eyes -->
+                    <ellipse cx="75" cy="110" rx="8" ry="12" fill="#2e1065" />
+                    <ellipse cx="125" cy="110" rx="8" ry="12" fill="#2e1065" />
+                    <!-- Cheeks -->
+                    <circle cx="60" cy="125" r="5" fill="#fbcfe8" />
+                    <circle cx="140" cy="125" r="5" fill="#fbcfe8" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold uppercase tracking-wider">BMI Calculator</h1>
+            <p class="text-pink-300 text-sm">เช็คหุ่นสวยสไตล์คุโรมิ 💜</p>
+        </div>
+
+        <div class="p-8 space-y-6">
+            <!-- Weight Input -->
+            <div class="input-group">
+                <label class="block text-purple-700 font-medium mb-2">น้ำหนัก (กิโลกรัม)</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-400">⚖️</span>
+                    <input type="number" id="weight" placeholder="เช่น 50" 
+                           class="w-full pl-10 pr-4 py-3 rounded-xl bg-purple-50 text-purple-900 border-2 border-purple-100 focus:border-purple-400">
+                </div>
+            </div>
+
+            <!-- Height Input -->
+            <div class="input-group">
+                <label class="block text-purple-700 font-medium mb-2">ส่วนสูง (เซนติเมตร)</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-gray-400">📏</span>
+                    <input type="number" id="height" placeholder="เช่น 160" 
+                           class="w-full pl-10 pr-4 py-3 rounded-xl bg-purple-50 text-purple-900 border-2 border-purple-100 focus:border-purple-400">
+                </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <button onclick="calculateBMI()" class="btn-calculate w-full py-4 rounded-2xl font-bold text-lg shadow-lg">
+                คำนวณเลย! ✨
+            </button>
+
+            <!-- Result Display -->
+            <div id="result" class="result-box p-6 rounded-2xl border-2 border-dashed border-purple-300 bg-white text-center">
+                <h2 class="text-gray-500 text-sm mb-1 uppercase tracking-widest">Your BMI</h2>
+                <div id="bmi-value" class="text-4xl font-black text-purple-600 mb-2">22.5</div>
+                <div id="bmi-status" class="inline-block px-4 py-1 rounded-full text-white font-medium text-sm bg-pink-500">
+                    น้ำหนักปกติ
+                </div>
+                <p id="bmi-advice" class="mt-4 text-gray-600 text-sm italic">
+                    "หุ่นกำลังดีเลยนะเจ้ามนุษย์!"
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer Decor -->
+        <div class="bg-pink-100 p-3 text-center text-xs text-purple-400 border-t border-purple-100">
+            Design with 🖤 by Kuromi Team
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value) / 100; // แปลงเป็นเมตร
+            
+            if (!weight || !height || height <= 0) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้องนะคะ 💜');
+                return;
+            }
+
+            const bmi = (weight / (height * height)).toFixed(1);
+            const resultBox = document.getElementById('result');
+            const bmiValue = document.getElementById('bmi-value');
+            const bmiStatus = document.getElementById('bmi-status');
+            const bmiAdvice = document.getElementById('bmi-advice');
+
+            bmiValue.innerText = bmi;
+            resultBox.style.display = 'block';
+
+            let status = "";
+            let color = "";
+            let advice = "";
+
+            if (bmi < 18.5) {
+                status = "น้ำหนักน้อยเกินไป (ผอม)";
+                color = "#f472b6"; // Pink-400
+                advice = "ทานข้าวเยอะๆ หน่อยนะ เดี๋ยวไม่มีแรงแกล้งใคร!";
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                status = "น้ำหนักปกติ (สุขภาพดี)";
+                color = "#8b5cf6"; // Purple-500
+                advice = "หุ่นดีเพอร์เฟกต์สุดๆ สมเป็นเพื่อนรักคุโรมิ!";
+            } else if (bmi >= 23.0 && bmi <= 24.9) {
+                status = "น้ำหนักเกิน (ท้วม)";
+                color = "#a855f7"; // Purple-500
+                advice = "อ๊ะ.. เริ่มมีพุงนิดๆ แล้วนะ ระวังหน่อยล่ะ!";
+            } else if (bmi >= 25.0 && bmi <= 29.9) {
+                status = "อ้วนระดับ 1";
+                color = "#7c3aed"; // Purple-600
+                advice = "ออกกำลังกายบ้างนะ จะได้คล่องตัวเหมือนฉัน!";
+            } else {
+                status = "อ้วนระดับ 2 (อ้วนมาก)";
+                color = "#1e1b4b"; // Darkest Purple
+                advice = "ต้องเริ่มดูแลสุขภาพจริงจังแล้วนะ เป็นห่วงนะเนี่ย!";
+            }
+
+            bmiStatus.innerText = status;
+            bmiStatus.style.backgroundColor = color;
+            bmiAdvice.innerText = `"${advice}"`;
+        }
+    </script>
+</body>
+</html>
